@@ -1,0 +1,382 @@
+what is Spring Framework? 
+
+   It is a framework used to build the java application. It supports building of all types of java applications like web application, DB Driven Application(Database driven application), enterprise application etc. It will provided with all list of libraries and jars and we need to do the customization related to our project. In Spring Framework we don't need to extend or implement any class or interface instead we can make use of Dependency Injection to use the features of other class or interface. Basically spring is light weight because spring jars are light weight. In Spring we create the objects (i.e object of classes) Instead spring container itself will create the object(i.e IOC) and spring container itself will take care of the life span of the object.
+      
+what are different modules of Spring Framework?  --> we have 4 different modules in spring framework
+
+   1. Core Container  ----> Basically it provides IOC and DI features to spring framework. It contains Bean Factory , Application Context etc
+   2. Data Access/Integration ----> It contains the libraries and jars which provides support to interact with Database
+   3. Web -------> It contains libraries and jars which provides support to develop a web application i.e Spring MVC. It has web application context which is build on top of Application context.
+   4. Other -------> It provides libraries and jars which supports AOP, Messaging, Testing like Junits etc.
+   
+How to Add Jar files to spring project?
+      
+      1. First we need to create an Eclipse Java Project and create a folder(Ex: lib) in the java Project. 
+	  2. Now we can download the jar files from the spring offical website and we can paste the jar files in the lib folder created in the first step
+	  3. Now we need to add the jar file in the JAVA Build path for this right click on Eclipse Java Project ---> select properties ---> select Java Build Path ---> select Libra`ries ----> Now select classPath ---> select Add JARs option ---> It will show our eclipse Java Project now select all the jar files from lib folder ---> Now click on apply and close option
+       Note: Instead of following the above steps if we use MAVEN all this jar files will get downloaded automatically when we create the project using spring starter project i.e https://www.spring.io
+	   
+what is Inversion of Control(IOC) containers? ----> Spring Inversion of control container is basically responsible for the object Creation, Initalization and Destruction(Life cycle management) from application to spring container. we don't need to create a object everytime using new keyword instead we can make use of the spring of the container.
+
+How many type of Inversion of Control(IOC) containers? 
+
+       1. Beanfactory ---> It is an interface which is implemented by xmlBeanFactory class and with this we can't use Dependency injection with annotations so basically we will use ApplicationContext only
+       2. ApplicationContext ---> It is an interface which is implemented by classPathXmlApplicationContext , AnnotationConfigApplicationContext , FileSystemXmlApplicationContext classes and also This interface is extends Beanfactory and here we can use Annotations for  Dependency injection. Spring Container is generally called as ApplicationContext.
+
+@component - This makes particular class to use a component i.e it will create it as spring bean in the spring container this component is used by any class. Basically spring will scan the entire java class to check whether any special annotations defined in the class if it finds @component annotation then it will create that particular class as bean in the spring container. In order to make the spring scan the java class we need to add the below entry in the config file(eg: ApplicationContext.xml). by default it will create the bean with name(i.e id ) with class name by making the first letter as lower case . For example if we provide the class name as TennisCoach then by default bean will be created with name tennisCoach(with first letter T small case). In case the first and second letter of the class are upper class then it will keep bean name as it is i.e for example if the class name is TEnnisCoach then the bean name in the container will also be TEnnisCoach. @component annotation will come as Inversion of control(IoC) annotation
+
+          <context:ComponentScan base-package: "provide the package"/>  ---> This makes spring to scan the entire package for a special annoatation and if it find @component annotation will create a bean in the spring container 
+
+           <------ To get the bean from spring container we need write below code in the main method ---->
+
+          classPathXmlApplicationContext context = new classPathXmlApplicationContext("ApplicationContext.xml");
+          Coach TheCoach = context.getBean("tennisCoach",class.Coach);   ----> Here Coach is an interface which is implemented by TennisCoach class
+
+@component("silly") - This will create the particular class with the specifed name i.e silly 
+
+what is Dependency Injection ---> For example we have declared a method in one of our interface and we have the implementation for that method already defined in the other class(which is not implementing this interface). Then we can use the implementation defined in those classes using the Dependency injection method. Here not only method we can inject anything methods , fields, variables etc anything 
+
+@AutoWired - .Dependency injection is achieved using the @AutoWired annotation. Basically it provides Dependency injection i.e if we want other class or other class fields or components(methods) in some other class we can use this annotation. Basically here when we specify @AutoWired annotation the spring will look for the class that matches the type. Here the type can be interface or class. In the below example type is interface (Ex: Fortuneservice). While doing Dependency Injection using Constructor Injection method no need of specifying @AutoWired annotation we are defining only one constructor in that class by default spring will consider that one constructor itself with @AutoWired annotation but if we are having multiple constructor in the class we need to specify @AutoWired to one constructor. It better to mention @Autowired even if we have one constructor in the class as it makes the code more readable
+
+Dependency Injection Types :  1. COnstructor Injection 2. Setter Injection 3. Field Injection
+
+ Development Process of Constructor Injection: 
+   1. Define the dependency interface(Eg:Fortuneservice) and class(Eg: Happyfortunerservice implementing fortuneservice) ---> i.e interface and class in which we have implemented the methods i.e we have the defination. And should make sure that Happyfortunerservice class has been provided @Component annotation so that in the third step the spring can check for this class bean in the spring container
+   2. create a constructor in your class(g:TennisCoach) in which we want to use the defination of the method implemented in the first steps
+   3. Now provide @Autowired annotation to the contructor defined in the second step to configure the dependency injection. Now spring will check whether is there any class which is implementing the fortuneservice interface and It will inject the Happyfortunerservice class to the TennisCoach class and coach interface. In cass if we have multiple classes which are implementing Fortuneservice interface then we can use the @qualifier annotation 
+        
+		Ex: public class TennisCoach implements Coach {
+		       private Fortuneservice fortuneservice;
+			   
+			   @AutoWired
+			   public void TennisCoach(Fortuneservice TheFortuneService){
+			      fortuneservice = TheFortuneService;
+			    }
+		     }
+
+ Development Process of Setter Injection: 
+    1. Create setter method in your class for injection
+	2. Configure the Dependency injection with @AutoWired annotation. Here it will check whether any class which is implementing the Fortuneservice interface. Not only setter method we can use any other method also but need to provide a single argument in the method and that should be of interface type and we need to annotate it with @Autowired annotation
+	
+	  Ex: public class TennisCoach implements Coach {
+		       private Fortuneservice fortuneservice;
+			   
+			   @AutoWired
+			   public void setFortuneservice(Fortuneservice fortuneservice){
+			      this.fortuneservice = fortuneservice;
+			    }
+		     }
+			 
+ Development Process of Field Injection:
+    1. we can apply @AutoWired annotation directly to the field No need of using constructor or setter method. This will inject the class which is implementing the Fortuneservice to the coach interface and TennisCoach class
+	
+	  Ex: public class TennisCoach implements Coach {
+	           
+			   @Autowired
+		       private Fortuneservice fortuneservice;
+			   
+		     }
+			 
+which Dependency injection type we should use ---> we can use anything but we need to stick to that type throughout the project so that it will help even for others and for easy understanding of the code 
+
+@Qualifier - while using @Autowired annotation it will inject the class which is implementing that particular interface for example consider we have multiple classes which are implementing that interface then we need to use the @Qualifier annotation. we can use @Qualifer Annotation with COnstructor or Setter or Field Injection type but while using the @Qualifer annotation with constructor injection type we need to specify @Qualifer annotation inside the constructor
+      
+	  Ex: public class TennisCoach implements Coach {
+	           
+			   @Autowired
+			   @Qualifer("happyFortuneservice") ----> Here we have used the default bean name for the HappyFortunerserver class
+		       private Fortuneservice fortuneservice;
+			   
+		     }
+
+      Ex: public class TennisCoach implements Coach {
+		       private Fortuneservice fortuneservice;
+			   
+			   @AutoWired
+			   public void TennisCoach(@Qualifier("Happyfortuneservice") Fortuneservice TheFortuneService){
+			      fortuneservice = TheFortuneService;
+			    }
+		     }
+
+@Value - For example we want to provide the email an team name but we don't want to specify them in source code then we can create a properties file(EX: sport.properties) in src folder of the project and we can provide the values like below. Now we need to add the properties file in the config file i.e ApplicationContext.xml as shown below now while defining the variable in the main method provide the @value annotation 			 
+         
+		 sport.properties
+		    foo.email=harikadikkala95@gmail.com
+			foo.team=harikateam
+			
+	     ApplicationContext.xml
+		    <context:componentScan base-package="provide the package name"/>
+			<context:property-placeholder location="classpath:sport.properties"/>
+			
+		main method 
+		    
+			@value("${foo.email}")
+			private string email;
+			
+			@value("${foo.team}")
+			private string team;
+			
+@Scope - The Default scope of the Bean is singleton i.e only a single instance has been created for that bean and all the request for the bean will return a shared reference for the same bean. In case if we are providing the scope as prototype then two instance of bean are created in the spring container with two different names
+
+     Ex: 
+	    @Component("silly")
+		@Scope("Singleton")
+		public class TennisCoach implements Coach {
+		     .
+			 .
+			 .
+			 .
+		}
+		
+		Main Method: 
+		
+		Coach TheCoach = Context.getBean("silly",class.Coach);
+		Coach TheCoach1 = Context.getBean("silly",class.Coach);  ---> Here since we provided the scope as singleton both TheCoach and TheCoach1 will refer to silly bean only in case if we gave scope as prototype then it will create two beans in the spring container
+
+Explain Bean Life Cycle :
+
+     Container Started ---> Bean Initialised ---> Dependency Injected ---> Internal Spring Processing ----> Our Own Custom Init Method(This will executed first once the bean is created. This step is optional) ----> Own own custom Destory method(This method will executed before the spring container stops or the program execution stops this is the last method to run) -----> Container stop
+	 
+@PostConstruct ----> we can create our own custom method and we can annotate it with @PostConstruct annotation this will make the method to execute once that particular class bean has been created
+
+@PreDestroy ---> we can create our own custom method and we can annotate it with @PreDestroy annotation this will make the method to execute before the container stops or the program execution stops. For Prototype scoped beans spring can't call @PreDestroy Methods as by default spring won't manage the entire lifecycle of the Prototype scoped beans
+
+Features of Init and Destory Methods ---> This methods can have any method name and can have any access modifier and can have any return type but it can't capture the return value so commonly we will provide the void return type. This method cannot accept any arguments. This method should be no-arg. If we are using Java 9 or Higher eclipse then we can't use @PostConstruct and @PreDestroy annotations directly as it will throw errors so we need to import Javax.annoatation jar file the classpath of your project which in lib folder
+
+Ways of Creating Spring Container ---> There are 3 ways of creating spring Container 
+
+     1. Full XML Config i.e we will specify each and every bean in the config file(i.e ApplicationContext.xml) like <bean>/bean>. Here we won't use any annotations. This is a legacy process
+	 2. Using Java Source Code i.e by using XML Component Scan ---> Here we won't specifiy every bean in the config file just we will specify the componentScan option in the config file and will use annotations
+	            <context:Component-scan base-package="Provide the package name"/>
+	 3. Using Annotations ----> Using Annotations i.e Here we are not going to use any config(i.e xml) file instead we are going to using annotations in the source code itself to create the spring container
+	 
+Which is better among the 3 ways of creating a Spring Container ?
+     
+	 If we are using XML or Java Source code configuaration then all the beans , dependencies, objects scope will be present in single file so it increases the performance & readability of the application but here we need to create POJO(Plain object java object) and then we need to specify it in xml file
+	 
+	 if we use Annotations to create the spring container and there will be lot of time saving because here we won't specify everything in the xml but it decreases the performance and readability of the application as if we have multiple packages then spring have to go every package and have to check for @component, @Service, @Repository annotation . So it reduces the performance. 
+	 
+	 Basically Annotation Based configuration is not used for an application which requires high performance
+	 
+How to create Spring container using Java Configuration class i.e without using any xml file i.e config file 
+
+     1. Create a Java class and annotate as @Configuration   ---> This will create the spring container. If we won't specify @componentScan then it will create an empty container with no beans defined in it 
+     2. Add Component scanning support @ComponentScan (Optional)  ----> This will scan for @component annotation in the specified package to create beans in the container. Nothing but here we are asking to component scan in the specified package. we can declare the beans manually as well.
+     3. Read Spring Java Configuration class 
+     4. Retrieve bean from spring container 	
+
+     Ex:  
+          TennisCoach.java:
+		  
+	      @Configuration
+		  @ComponentScan("Package Name")
+		  public class TennisCoach implements Coach {
+	           
+	        }
+			
+		  Main Method: 
+		  
+		  AnnotationConfigApplicationContext context1 = new AnnotationConfigApplicationContext(TennisCoach.class);
+		  Coach TheCoach2 = context1.getBean("tennisCoach",class.Coach);
+
+@ComponentScan - If we specify @componentScan without arguments then it will search for @Component annotation to create beans in current package and its sub packages for example consider java.util.lang package here we have created JAVA class in java package UTIL class in util package and LANG class in lang package if we specify @componentScan it will search in Java,util and lang packages . Here util is sub package of JAVA package, lang is sub package of Util package.we can define something like @ComponentScan("java.util") then it will search directly in util and lang packages 
+
+@Configuration - indicates that the class has @Bean definition methods . This makes the spring container to process the class and generate the spring beans to be used in the application. Nothing but it will helps in creating the beans in the spring container
+
+@Bean - It is applied on a method to specify that it returns a bean to be managed by spring context
+
+Difference between @Component and @Bean - @Component is a class level annotation whereas @Bean is a method level annotation and name of the method serves as the bean name. @Component need not to be used with the @Configuration annotation where as @Bean annotation has to be used within the class which is annotated with @Configuration
+
+when do you need to use @Component and @Bean Annotation --> For example consider I have a class(xyz) which has some fields and methods which I need to use my application. We can do that by doing dependency injection i.e by Using the @AutoWired Option but here xyz class is source code consider it is a some client class to which I can't do any modification in that case I can't add @Component annotation to the methods present in xyz class In that case I will create a method which is of return type xyz class object and I will annotate it with @Bean annotation then I will have xyz bean in my spring container now I can use @Autowired Annotation for Dependency injection. In this case @Bean Annotation will be very usefull.we can use @Bean to make an existing third-party class available to your Spring framework application context. You can use @Bean to make an existing third-party class available to your Spring framework application context.You can use both two approaches of @Bean AND component scanning depending on your application requirements. You can use @Bean for third-party beans. For your existing beans in your class you can use component scanning with @Component (also @Controller, @Service, @Repository ...).
+
+Ways of Creating Spring Bean ---->
+
+      1. we can create the spring beans using the config file(Ex : ApplicationContext.xml) by specifiying <bean></bean>
+	  2. Using Java Config file i.e without using any xml files, we will specify @Bean to the Methods in the class which are specified as @Configuration. Here we are specifying @ComponentScan. Just using the @Bean Annotation 
+	  
+How to Inject Values from Properties file without using config xml(i.e ApplicationContext.xml)
+
+      1. First create a properties file (Ex: sport.properties) with the file and values (i.e Email and team) 	
+
+          sport.properties
+		    foo.email=harikadikkala95@gmail.com
+			foo.team=harikateam
+
+      2. Now specify @propertySource Annotation after the @Configuration annotation 
+
+         @Configuration
+         @propertySource("classpath:sport.properties")
+         public class TennisCoach {
+              .
+              .
+              .
+          }		
+		  
+
+********************************** SPRING MVC **************************************************************
+
+what is Spring MVC ---> It is framework for building the web applications in Java based on Model-View-Controller design pattern	
+
+                 Web 
+                 Browser   ------------> Front Controller  ----> Known as Dispatcher Servlet.This is a part of spring framework. we won't create it. When we download the Java jar files it will be already present in it.
+                    ^                           |
+					|						   |  Model ---> we will create Model Objects. It contains our data . Data can be any java object/collection. Basically spring model is a container for our application data. Our controllers store anything in the model and view pages(jsp) can access the data from model 
+					|						   |                                          
+                    |                      Controller  ----> we will create controller classes. This contains the business logic and it handles web requests. store/retrieve the data for db or webservices etc and it will place all the data in model and it will send the appropriate data to view template. we will be having a home controller to handle all the requests
+                    |                           |
+                    |                           |   Model
+                    - - - - - - - - -- -- View Template	----> we will create view template pages i.e jsp or JSTL . It displays the data 
+           Model Objects,View templates and Controller classes are created by us.
+Components of Spring MVC Application:  
+          
+		  1. A set webpages(ex: jsp) to Layout UI components
+		  2. A collection of spring beans(Controller, Services, etc....)
+		  3. Spring Configuration(XML,Annotation or Java)
+
+Spring MVC creating Steps: 
+
+    1. Create Controller class using @Controller annoatation. this will make that particular class to act as Home Controller and while spring does that component scan it will consider @Controller class as well to create the bean as @Controller is inherited from @Component annotation
+    2. Define Controller method   ----> we can use any method name and can take any number of arguments 
+    3. Add Request Mapping to the Controller method ------> This we can do by adding @RequestMapping to the controller method created in the second step. Basically if we provide @RequestMapping then once we hit the request URL that particular request will hit the controller method defined in the second step
+    4. Return View Name(i.e name of the jsp page)  -----> In the controller method defined in the second step we will return the jsp page name(eg:main-menu) then it will go and hit the /WEB-INF/view/main-menu.jsp page to display the content in the main-menu.jsp page
+	5. Develop View Page  -----> Here we are creating the jsp page i.e main-menu.jsp
+	
+	  Ex: In the below example we didn't make use of Model. If we want we can add the data to model in controller class and can access the model data from jsp pages 
+	     
+		 Homecontroller.java: 
+		 
+	     @Controller
+		 public class Homecontroller{
+		    
+			@RequestMapping("/")
+		    public string showMyPage(){
+			   return main-menu;
+			 }
+			 
+		 }
+		 
+		 main-menu.jsp: 
+		 
+		 <html>
+		 <body>
+		 
+		 <h1>spring MVC Demo - Home Page</h1>
+		 
+		 </body>
+		 </html>
+		 
+@controller - this will make that particular class to use as controller i.e when we call some url (https://www.google.com/home) first the request will be routed to controller only basically with @controller we will use @RequestMapping Annotation as well
+
+@RequestMapping - based on the Request URI the particular actions will be specified i.e for example if we are hitting (https:www.google.com/home) then if we specify @RequestMapping(/home) then whatever requests coming to /home will follow the particular steps specified there 
+
+@RequestParam - In Spring MVC, the @RequestParam annotation is used to read the form data and bind it automatically to the parameter present in the provided method. So, it ignores the requirement of HttpServletRequest object to read the data from form
+         Ex: 
+		 
+		    @RequestMapping("/vi/")
+		    public string showMyPage(@RequestParam("student") String Name, Model model){  // Here it will get the student value from requested URL and will assign the vale to the Name specified here } 
+			    .
+			    . // we can add the data to Model
+				
+				model.addAttribute(Name);
+			   return main-menu;
+			 }
+		 
+Controller Request Mapping we can provide @RequestMapping("/article") to the controller class itself then the request will be directed to controller class itself then we can provide @RequestMapping to the methods defined in the controller class.let consider we are hitting the www.google.com/article/vi/
+
+         Ex: 
+		 
+		   Homecontroller.java: 
+		 
+	     @Controller
+		 @RequestMapping("/article")
+		 public class Homecontroller{
+		    
+			@RequestMapping("/vi")
+		    public string showMyPage(){
+			   return main-menu;
+			 }
+			 
+		 }
+		 
+@ModelAttribute:  In Spring MVC, the @ModelAttribute annotation binds a method parameter or method return value to a named model attribute and then exposes it to a web view. It refers to the property of the Model object. For example, if we have a form with a form backing object that is called “Student” then we can have Spring MVC supply this object to a Controller method by using the @ModelAttribute annotation:
+
+          Example: 
+		  
+		   @RequestMapping("/home")
+			public String showHomePage(@ModelAttribute("studentInfo") StudentInfoDTO studentInfoDTO) {
+				
+					return "something";
+					
+			}
+		  
+Explain few Spring MVC Form tags: for example if we open bank server it will ask to provide the firstname and lastname . In backend in order to display like that we will use form tags in html page
+
+     1. form:input  ---> This is to provide the text field i.e in the frontend page it will displayed like FirstName: ----------- . we need to enter the name
+	 2. form:select ----> This will show the choice in drop down button i.e if we specify country then we can specify the country names as drop down option
+     3. form:radiobutton ----> Here the options for country field will be displayed as radio button
+     4. form:checkbox -----> Here the options for the country field are displayed as check box
+
+Explain few Spring MVC Form Validation Annotation 
+
+     1. @NotNull ----> Check that the Annotated value is not null . this specifes that particular field is mandatory to be filled
+     2. @Min ----> The assigned value should not be less than that number 
+     3. @Max ---> 	 The assigned value should not be greater than that number 
+	 4. @size ----> size must match the given size
+	 5. @pattern ----> Must match a regular expression pattern
+	 6. @Future/@Past ----> Data must be future or past of the given date 
+	 
+what are RestAPI's or RestWebServices ---> For example consider we have an webapplication which will display the whether info but it gets that info from third party server so our web application will sent an http request and third party server and it will send the whether report as reponse. similarly BookMyApp show app will get that ticket availabilty information everything from someother servers 
+		 
+what is RestAPI ----> A request is sent from client to server in the form of a web URL as HTTP GET or POST or PUT or DELETE request. After that, a response comes back from the server in the form of a resource which can be anything like HTML, XML, Image, or JSON. But now JSON is the most popular format being used in Web Services.
+
+                 Client ------->(Http Request Message) Server
+                       (Http Resonse Message) <-------
+
+Http Request Message consists of below three fields 
+           1. request Line (i.e the Requested URL)
+           2. Header Variables ---> Contains request metadata 
+           3. Message Body ---> Contains the actual message
+
+Http Response Message consists of below three fields 
+           1. Response Line ----> It consists of server protocol and status code 
+           2. Header Variables ----> Contains response metadata like whether it is json or xml response data 
+           3. Message Body ---> Contains the actual message
+		   
+Explain few Spring Rest Http Methods ---> Below http methods are used for CRUD operations
+
+     1. POST ----> Creates a New entity i.e a new resource // for POST and PUT methods we will send the data as JSON in Request Message body 
+	 2. GET -----> Read a list of entities or single entity i.e get the resources 
+	 3. PUT -----> Update an existing entity i.e existing resource
+	 4. DELETE ----> Delete an existing entity or resource 
+		
+@RestController - It is the extension of @Controller annotation. It can handle REST requests and responses. It is combination of both @controller and @ResponseBody i.e a particular class will be specified as controller and we no need to specify the @ResponseBody annotation for every method of the controller class and it will send the Response as JSON or XML
+
+@GetMapping - based on the Request URI the particular actions will be specified i.e for example if we are hitting (https:www.google.com/home) then if we specify @GetMapping(/home) then whatever requests coming to /home will follow the particular steps specified there 
+
+@PostMapping ---> If we want to add an new entry then we need to use this 
+
+@PutMapping ---> when we want to update the existing entry then we need to use this annotation
+
+@DeleteMapping ----> To delete an exisiting entry 
+
+Difference between @RequestMapping and @GetMapping - when we are giving (https://www.google.com/home) we know that we are not posting any body to it we are giving this url and we are expecting to get some output from that url so when we know that when our request is get request then we can go for @GetMapping annotation in case if we are posting any body while giving the URL then we should go for @RequestMapping as it can handle both Get, Post and Put methods 
+
+Difference between @controller and @RestController - when we are webserver we should use @controller because it will produce the response in human readable format i.e humans can read it where as @RestController is used for RestAPI's because the Response will be sent as JSON or XML's
+
+@PathVariable - Consider we have list of students and we want to get the student based on the id then we can use @PathVariable annotation. Consider our URI /api/student/{studentID} eg : /api/student/1
+          Ex: 
+		     @RestController
+			 @RequestMapping("/api")
+			 public class studentRestController{
+			 
+			 @GetMapping("/student/{studentID}")
+			 public student getStudent(@PathVariable int studentID) {
+			 
+			     List<Student> thestudents = new ArrayList<>();
+				 .
+				 .
+				 .
+				 return thestudents.get(studentID);
+			 }
+			 
+@ExceptionHandler  ----> It is used to handle the exceptions in spring Rest API's 
