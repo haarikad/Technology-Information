@@ -1,0 +1,86 @@
+Difference between spring and springboot - spring is a framework whereas springboot is a spring module which has been built using spring. In spring we need to add the dependencies in xml(i.e for example if I want to use tomcat server I only need to add the dependencies in the config xml) and have download the jar files where as in springboot will provide the dependencies automatically no need of configuring it i.e the dependencies will be present in pom.xml file . Basically spring is complex in coding as we need to configure everything where as in springboot we will have configuration by default 
+
+Does SpringBoot replace Spring ? ----> No because spring boot internally uses the spring only 
+
+Does spring Boot run code faster than regular Spring Code ? --------> No Behind the scenes springboot uses same code of spring framework. Springboot minimises the configuration
+
+How do you deploy a Spring Boot Web application as Jar and War files ?
+
+   1. we can add the maven plugin in the xml(pom.xml) file like below and if we mention the packaging as jar then maven will get the jar executing the package phase. This jars will contain all the necessary libraries and dependencies required. It will also contain an embedded server.It basically run the application as an ordinary jar file
+   
+        <plugin>
+		  <groupId>org.springframework.boot</groupId>
+		  <artifactId>spring-boot-maven-plugin</artifactId>
+        </plugin>
+		
+		<packaging>jar</packaging>
+		         or
+		<packaging>war</packaging>
+      
+@SpringBootApplication   - It comes with 3 annotations . They are @Configuration , @EnableAutoConfiguration, @ComponentScan. If we specify @SpringBootApplication annotation it will automatically scan for the bean in all of it sub package in case if we have beans in other package then we can specify them providing those packages like below.
+             Ex: @SpringBootApplication(scanBasePackages={"com.springbootdemo.job","org.util.dev", "example.com.problem"})
+                 			
+@EnableAutoConfiguration - It is used to enable auto-configuration feature like it will consider all the classes automatically and will consider all the methods as @Bean methods in the class and will add it to the spring container. If we don't want any particular class to include in EnableAutoConfiguration annotation then by using exclude option like below we can do that.
+
+    @EnableAutoConfiguration(exclude={Cricket.class})
+
+Application.properties ---> By Application.properties file is created by spring initialiser while creating the project itself.If we want to overide the port of the already installed tomcat server then we can do that by adding "server.port=8091" in application.properties file. we can create our own properties file as well. If we want we can add other details of our source code as well and we can access those values using @value annotation
+          Ex:  
+		     Application.properties: 
+			 
+			  server.port=8091
+			  coach.name=Mickey Mouse
+			  team.name=The Mouse Crew
+			  
+			 FunRestController.java : 
+			 
+			 @RestController
+			 public class FunRestController{
+			 
+			 @value=("{coach.name}")
+			 private string coachname;
+			 
+			 @value=("{team.name}")
+			 private string teamname;
+
+pom.xml ----> This file which is present in the project will contain all the dependencies by default
+
+@Entity -----> It is nothing but it will specify that program(i.e POJO nothing the program which is having private fields, constructor, getters and setter methods and tostring method is known as POJO) is having some data which can be stored in the Database 
+
+@Table(name="student") ----> It is used to add the particular table name in the database 
+
+@Id ---> It defines that particular column is a Primary Key 
+
+@GeneratedValue ---> It will automatically generates the value. If we are specifying this to ID column then it will automatically generates the numbers
+
+@Column(name="id") ----> this is used to specify the column name of the table 
+
+@Repository ----> The repository is DAOs(Data Access Object) that access the database directly. This will create bean in the spring container and This repository does all the operations related to database.It is specialization of @Component annotation which is used to indicate that class provides the mechanism for storage , retrieval, update , delete and search operation on object 
+
+@component is using in Controller(i.e Spring MVC ,rest API) layer @Service is used in Business logic layer and @Repository are used in DAOs layer all the three will create the beans there uses vary based on the layers it has been used 
+
+EntityManager interface ----> jpa provides an EntityManager interface that helps us to persist an entity class into the database 
+
+what is JPA ---> jpa is a java persistence API which is used to persist data between java object and relational database 
+
+
+@Transactional ----> it handles transaction management we don't need to manually start and commit the transaction i,e queries running in the database 
+
+@Service ---> It indicates that particular class is a service provider nothing but in that class we have the actual code. Basically it tells the spring that class contains the business logic . Like @Component it will also create a Bean for that class in spring container. Technically both @Component and @Service works the same 
+
+@RequestBody ---> A method argument is annotated with @RequestBody annotation. Basically it will get the body of http request and will assign it to the particular parameter. This is used while using @PostMapping or @PutMapping annotation
+
+           Ex: 
+		      @PostMapping("/employees/")
+			  public Employee addEmployee(@RequestBody Employee theemployee) {
+			  
+			  }
+			  
+JpaRepository ---> It is an interface provided by spring Data JPA and will provide with all the CRUD methods we can use the below methods by just making the class to implement the jpaRepository interface i.e jpaRepository<Entity type, Integer> eg : jpaRepository<Employee, id>
+                    1. findAll()  ---> to provide the list of all employees/
+					2. findById(....) ---> to get the employee based on the ID
+					3. save(....) ---> to update an entry
+					4. deleteById(....) ---->  To delete an entry based on the ID 
+
+
+if we want to delete the by default tomcat server and add our own server then we can do that excluding spring-boot-started-tomcat dependency (and include our own dependency like spring-boot-starter-jetty depency) in spring-boot-started-web dependency
